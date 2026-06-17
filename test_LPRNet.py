@@ -9,6 +9,7 @@ Author: aiboy.wei@outlook.com .
 from data.load_data import CHARS, CHARS_DICT, LPRDataLoader
 from PIL import Image, ImageDraw, ImageFont
 from model.LPRNet import build_lprnet
+from utils import compute_accuracy
 # import torch.backends.cudnn as cudnn
 from torch.autograd import Variable
 import torch.nn.functional as F
@@ -77,16 +78,17 @@ def test():
 
 def Greedy_Decode_Eval(Net, datasets, args):
     # TestNet = Net.eval()
-    epoch_size = len(datasets) // args.test_batch_size
-    batch_iterator = iter(DataLoader(datasets, args.test_batch_size, shuffle=True, num_workers=args.num_workers, collate_fn=collate_fn))
+    if len(datasets) == 0:
+        print("[Error] No images found in the test set, please check your data path.")
+        return
+
+    data_loader = DataLoader(datasets, args.test_batch_size, shuffle=True, num_workers=args.num_workers, collate_fn=collate_fn)
 
     Tp = 0
     Tn_1 = 0
     Tn_2 = 0
     t1 = time.time()
-    for i in range(epoch_size):
-        # load train data
-        images, labels, lengths = next(batch_iterator)
+    for images, labels, lengths in data_loader:
         start = 0
         targets = []
         for length in lengths:
@@ -134,7 +136,7 @@ def Greedy_Decode_Eval(Net, datasets, args):
                 Tp += 1
             else:
                 Tn_2 += 1
-    Acc = Tp * 1.0 / (Tp + Tn_1 + Tn_2)
+    Acc = compute_accuracy(Tp, Tn_1, Tn_2)
     print("[Info] Test Accuracy: {} [{}:{}:{}:{}]".format(Acc, Tp, Tn_1, Tn_2, (Tp+Tn_1+Tn_2)))
     t2 = time.time()
     print("[Info] Test Speed: {}s 1/{}]".format((t2 - t1) / len(datasets), len(datasets)))
