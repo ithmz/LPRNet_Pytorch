@@ -1,5 +1,7 @@
 # LPRNet_Pytorch
 
+[![tests](https://github.com/ithmz/LPRNet_Pytorch/actions/workflows/tests.yml/badge.svg)](https://github.com/ithmz/LPRNet_Pytorch/actions/workflows/tests.yml)
+
 > **Actively maintained fork** of [sirius-ai/LPRNet_Pytorch](https://github.com/sirius-ai/LPRNet_Pytorch),
 > which has been unmaintained since 2023. This fork modernizes the code for
 > current NumPy/PyTorch and fixes several long-standing crashes. See the
