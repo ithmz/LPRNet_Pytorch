@@ -66,6 +66,18 @@ that label must exist in `CHARS` (defined in `data/load_data.py`).
 | ------ | --------------------- | ---------------------- |
 |  1.7M  |         96.0+         |          0.5-          |
 
+# exporting to ONNX
+
+The model exports cleanly to ONNX (and on to TensorRT) and matches the
+PyTorch outputs under onnxruntime:
+
+```
+pip install onnx onnxruntime
+python export_onnx.py --pretrained_model ./weights/Final_LPRNet_model.pth --output ./weights/lprnet.onnx
+```
+
+The exported graph has a dynamic batch dimension (`input` / `logits`).
+
 # running the tests
 
 ```

@@ -1,6 +1,27 @@
 import torch.nn as nn
 import torch
 
+class ChannelPool2d(nn.Module):
+    """Spatial max-pool over H/W plus a strided channel subsample.
+
+    The original network used ``nn.MaxPool3d`` on a 4-D tensor, which both
+    pools H/W and subsamples channels (the depth kernel is 1, so the depth
+    stride simply keeps every n-th channel). MaxPool3d is not supported by
+    TensorRT and trips up some ONNX runtimes (issue #66). Because the depth
+    kernel is 1 the operation factors exactly into a channel slice followed
+    by a 2-D max-pool, so this is a bit-for-bit replacement that keeps the
+    pretrained weights valid while using only widely supported ops.
+    """
+    def __init__(self, stride_hw, channel_stride=1):
+        super(ChannelPool2d, self).__init__()
+        self.channel_stride = channel_stride
+        self.pool = nn.MaxPool2d(kernel_size=3, stride=stride_hw)
+
+    def forward(self, x):
+        if self.channel_stride > 1:
+            x = x[:, ::self.channel_stride, :, :]
+        return self.pool(x)
+
 class small_basic_block(nn.Module):
     def __init__(self, ch_in, ch_out):
         super(small_basic_block, self).__init__()
@@ -26,18 +47,18 @@ class LPRNet(nn.Module):
             nn.Conv2d(in_channels=3, out_channels=64, kernel_size=3, stride=1), # 0
             nn.BatchNorm2d(num_features=64),
             nn.ReLU(),  # 2
-            nn.MaxPool3d(kernel_size=(1, 3, 3), stride=(1, 1, 1)),
+            ChannelPool2d(stride_hw=(1, 1), channel_stride=1),
             small_basic_block(ch_in=64, ch_out=128),    # *** 4 ***
             nn.BatchNorm2d(num_features=128),
             nn.ReLU(),  # 6
-            nn.MaxPool3d(kernel_size=(1, 3, 3), stride=(2, 1, 2)),
+            ChannelPool2d(stride_hw=(1, 2), channel_stride=2),
             small_basic_block(ch_in=64, ch_out=256),   # 8
             nn.BatchNorm2d(num_features=256),
             nn.ReLU(),  # 10
             small_basic_block(ch_in=256, ch_out=256),   # *** 11 ***
             nn.BatchNorm2d(num_features=256),   # 12
             nn.ReLU(),
-            nn.MaxPool3d(kernel_size=(1, 3, 3), stride=(4, 1, 2)),  # 14
+            ChannelPool2d(stride_hw=(1, 2), channel_stride=4),  # 14
             nn.Dropout(dropout_rate),
             nn.Conv2d(in_channels=64, out_channels=256, kernel_size=(1, 4), stride=1),  # 16
             nn.BatchNorm2d(num_features=256),
