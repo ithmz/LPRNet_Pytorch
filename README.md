@@ -1,4 +1,10 @@
 # LPRNet_Pytorch
+
+> **Actively maintained fork** of [sirius-ai/LPRNet_Pytorch](https://github.com/sirius-ai/LPRNet_Pytorch),
+> which has been unmaintained since 2023. This fork modernizes the code for
+> current NumPy/PyTorch and fixes several long-standing crashes. See the
+> [CHANGELOG](CHANGELOG.md) for details.
+
 Pytorch Implementation For LPRNet, A High Performance And Lightweight License Plate Recognition Framework.  
 完全适用于中国车牌识别（Chinese License Plate Recognition）及国外车牌识别！  
 目前仅支持同时识别蓝牌和绿牌即新能源车牌等中国车牌，但可通过扩展训练数据或微调支持其他类型车牌及提高识别准确率！
@@ -58,10 +64,23 @@ that label must exist in `CHARS` (defined in `data/load_data.py`).
 | ------ | --------------------- | ---------------------- |
 |  1.7M  |         96.0+         |          0.5-          |
 
+# running the tests
+
+```
+pip install pytest numpy opencv-python-headless
+pytest
+```
+
 # References
 
 1. [LPRNet: License Plate Recognition via Deep Neural Networks](https://arxiv.org/abs/1806.10447v1)
 2. [PyTorch中文文档](https://pytorch-cn.readthedocs.io/zh/latest/)
+
+# acknowledgements
+
+This is a maintained fork of [sirius-ai/LPRNet_Pytorch](https://github.com/sirius-ai/LPRNet_Pytorch).
+All credit for the original implementation goes to the upstream authors; this
+fork only adds bug fixes, tests and packaging. Licensed under Apache-2.0.
 
 # postscript
 

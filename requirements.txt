@@ -1,0 +1,8 @@
+# Runtime dependencies
+numpy
+opencv-python
+imutils
+Pillow
+torch>=1.0.0
+
+# For the test suite: pip install pytest opencv-python-headless
