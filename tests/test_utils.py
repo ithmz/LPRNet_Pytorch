@@ -3,7 +3,7 @@ import argparse
 import numpy as np
 import pytest
 
-from utils import compute_accuracy, str2bool, to_label_array
+from utils import compute_accuracy, encode_label, str2bool, to_label_array
 
 
 def test_to_label_array_returns_integer_array():
@@ -54,3 +54,20 @@ def test_str2bool_passes_through_bool():
 def test_str2bool_rejects_garbage():
     with pytest.raises(argparse.ArgumentTypeError):
         str2bool("maybe")
+
+
+def test_encode_label_maps_characters_to_indices():
+    chars_dict = {"A": 0, "B": 1, "C": 2}
+    assert encode_label("ABC", chars_dict) == [0, 1, 2]
+
+
+def test_encode_label_unknown_character_raises_clear_error():
+    # Regression for the cryptic KeyError behind many "Accuracy 0.0" reports
+    # (issues #91, #76, #75, #74, #50): the message must name the offending
+    # character and the plate.
+    chars_dict = {"A": 0}
+    with pytest.raises(ValueError) as excinfo:
+        encode_label("AZ", chars_dict)
+    message = str(excinfo.value)
+    assert "Z" in message
+    assert "AZ" in message

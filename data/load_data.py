@@ -5,7 +5,7 @@ import random
 import cv2
 import os
 
-from utils import imread_unicode
+from utils import encode_label, imread_unicode
 
 CHARS = ['京', '沪', '津', '渝', '冀', '晋', '蒙', '辽', '吉', '黑',
          '苏', '浙', '皖', '闽', '赣', '鲁', '豫', '鄂', '湘', '粤',
@@ -47,11 +47,7 @@ class LPRDataLoader(Dataset):
         basename = os.path.basename(filename)
         imgname, suffix = os.path.splitext(basename)
         imgname = imgname.split("-")[0].split("_")[0]
-        label = list()
-        for c in imgname:
-            # one_hot_base = np.zeros(len(CHARS))
-            # one_hot_base[CHARS_DICT[c]] = 1
-            label.append(CHARS_DICT[c])
+        label = encode_label(imgname, CHARS_DICT)
 
         if len(label) == 8:
             if self.check(label) == False:

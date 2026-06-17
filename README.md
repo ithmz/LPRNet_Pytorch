@@ -24,6 +24,29 @@ Pytorch Implementation For LPRNet, A High Performance And Lightweight License Pl
 4. run 'python train_LPRNet.py' or 'python test_LPRNet.py'.
 5. if want to show testing result, add '--show true' or '--show 1' to run command.
 
+# dataset format
+
+The label of each image is read from its filename: everything before the
+first `-` or `_`. For example `皖A4P668.jpg`, `皖A4P668-0.jpg` and
+`皖A4P668_anything.jpg` all carry the label `皖A4P668`. Every character in
+that label must exist in `CHARS` (defined in `data/load_data.py`).
+
+# troubleshooting
+
+- **`Test Accuracy: 0.0`** usually means one of:
+  - your test set is smaller than `--test_batch_size` (it is now evaluated,
+    but make sure the batch size is sensible for small sets);
+  - the filename label contains characters that are not in `CHARS`;
+  - you are running the pretrained Chinese-plate model on a different plate
+    format — fine-tune or retrain on your own data.
+- **`Character '?' ... is not in CHARS`** means a filename uses a character
+  the model does not know. Either fix the filename or extend `CHARS`.
+- **Extending `CHARS`** changes `class_num`, so the bundled pretrained model
+  will no longer load (size mismatch). Train from scratch or adapt the final
+  layer when you change the character set.
+- **CPU only**: pass `--cuda false`. A GPU-trained checkpoint loads on CPU
+  automatically.
+
 # performance
 
 - personal test datasets.

@@ -40,6 +40,23 @@ def str2bool(value):
     raise argparse.ArgumentTypeError("Boolean value expected, got {!r}".format(value))
 
 
+def encode_label(imgname, chars_dict):
+    """Map each character of a plate string to its class index.
+
+    A missing character raises a descriptive error instead of a bare
+    ``KeyError``, which is the cryptic failure behind many "Accuracy 0.0"
+    reports on custom datasets (issues #91, #76, #75, #74, #50).
+    """
+    label = []
+    for c in imgname:
+        if c not in chars_dict:
+            raise ValueError(
+                "Character {!r} in plate {!r} is not in CHARS. Add it to CHARS "
+                "in data/load_data.py or fix the filename.".format(c, imgname))
+        label.append(chars_dict[c])
+    return label
+
+
 def to_label_array(labels):
     """Flatten a batch of label indices into a 1-D integer array.
 
