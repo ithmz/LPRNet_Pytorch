@@ -1,8 +1,27 @@
 """Shared helpers for LPRNet training and evaluation."""
 
 import argparse
+import os
 
+import cv2
 import numpy as np
+
+
+def imread_unicode(path):
+    """Read an image whose path may contain non-ASCII characters.
+
+    ``cv2.imread`` cannot open paths with non-ASCII characters on Windows,
+    which breaks the bundled Chinese plate filenames (issues #64, #77).
+    Decoding from the raw bytes works regardless of the platform, and a
+    missing or undecodable file raises a clear error instead of letting a
+    ``None`` propagate into ``image.shape`` (issue #34).
+    """
+    if not os.path.exists(path):
+        raise FileNotFoundError("Image not found: {}".format(path))
+    image = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError("Failed to decode image (corrupt or unsupported format): {}".format(path))
+    return image
 
 
 def str2bool(value):
