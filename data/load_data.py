@@ -1,7 +1,6 @@
 from torch.utils.data import *
 from imutils import paths
 import numpy as np
-import random
 import cv2
 import os
 
@@ -25,7 +24,9 @@ class LPRDataLoader(Dataset):
         self.img_paths = []
         for i in range(len(img_dir)):
             self.img_paths += [el for el in paths.list_images(img_dir[i])]
-        random.shuffle(self.img_paths)
+        # Deterministic order so evaluation is reproducible; the training
+        # DataLoader shuffles each epoch on its own.
+        self.img_paths.sort()
         self.img_size = imgSize
         self.lpr_max_len = lpr_max_len
         if PreprocFun is not None:

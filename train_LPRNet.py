@@ -158,7 +158,7 @@ def train():
 
         if (iteration + 1) % args.test_interval == 0:
             Greedy_Decode_Eval(lprnet, test_dataset, args)
-            # lprnet.train() # should be switch to train mode
+            lprnet.train()  # switch back to train mode after evaluation
 
         start_time = time.time()
         # load train data
@@ -205,12 +205,16 @@ def train():
     torch.save(lprnet.state_dict(), args.save_folder + 'Final_LPRNet_model.pth')
 
 def Greedy_Decode_Eval(Net, datasets, args):
-    # TestNet = Net.eval()
+    # Use eval mode so BatchNorm and Dropout behave correctly for inference.
+    Net.eval()
     if len(datasets) == 0:
         print("[Error] No images found in the evaluation set, please check your data path.")
         return
 
-    data_loader = DataLoader(datasets, args.test_batch_size, shuffle=True, num_workers=args.num_workers, collate_fn=collate_fn)
+    # Do not shuffle during evaluation. The network normalises features by a
+    # batch-wide mean, so fixed batches are required for the accuracy to be
+    # reproducible across runs (issue #39).
+    data_loader = DataLoader(datasets, args.test_batch_size, shuffle=False, num_workers=args.num_workers, collate_fn=collate_fn)
 
     Tp = 0
     Tn_1 = 0

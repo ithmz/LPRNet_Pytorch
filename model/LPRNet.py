@@ -83,7 +83,10 @@ def build_lprnet(lpr_max_len=8, phase=False, class_num=66, dropout_rate=0.5):
 
     Net = LPRNet(lpr_max_len, phase, class_num, dropout_rate)
 
-    if phase == "train":
+    # Callers pass a boolean phase flag; "train" is also accepted for
+    # backwards compatibility. Comparing only against the string left the
+    # network in eval mode during training (issue #80).
+    if phase == "train" or phase is True:
         return Net.train()
     else:
         return Net.eval()
