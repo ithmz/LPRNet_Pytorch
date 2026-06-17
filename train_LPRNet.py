@@ -8,7 +8,7 @@ Author: aiboy.wei@outlook.com .
 
 from data.load_data import CHARS, CHARS_DICT, LPRDataLoader
 from model.LPRNet import build_lprnet
-from utils import compute_accuracy, to_label_array
+from utils import compute_accuracy, str2bool, to_label_array
 # import torch.backends.cudnn as cudnn
 from torch.autograd import Variable
 import torch.nn.functional as F
@@ -58,9 +58,9 @@ def get_parser():
     parser.add_argument('--lpr_max_len', default=8, help='license plate number max length.')
     parser.add_argument('--train_batch_size', default=128, help='training batch size.')
     parser.add_argument('--test_batch_size', default=120, help='testing batch size.')
-    parser.add_argument('--phase_train', default=True, type=bool, help='train or test phase flag.')
+    parser.add_argument('--phase_train', default=True, type=str2bool, help='train or test phase flag.')
     parser.add_argument('--num_workers', default=8, type=int, help='Number of workers used in dataloading')
-    parser.add_argument('--cuda', default=True, type=bool, help='Use cuda to train model')
+    parser.add_argument('--cuda', default=True, type=str2bool, help='Use cuda to train model')
     parser.add_argument('--resume_epoch', default=0, type=int, help='resume iter for retraining')
     parser.add_argument('--save_interval', default=2000, type=int, help='interval for save model state dict')
     parser.add_argument('--test_interval', default=2000, type=int, help='interval for evaluate')
@@ -90,6 +90,7 @@ def collate_fn(batch):
 
 def train():
     args = get_parser()
+    args.cuda = args.cuda and torch.cuda.is_available()
 
     T_length = 18 # args.lpr_max_len
     epoch = 0 + args.resume_epoch
@@ -105,7 +106,7 @@ def train():
 
     # load pretrained model
     if args.pretrained_model:
-        lprnet.load_state_dict(torch.load(args.pretrained_model))
+        lprnet.load_state_dict(torch.load(args.pretrained_model, map_location=device))
         print("load pretrained model successful!")
     else:
         def xavier(param):

@@ -1,6 +1,9 @@
-import numpy as np
+import argparse
 
-from utils import compute_accuracy, to_label_array
+import numpy as np
+import pytest
+
+from utils import compute_accuracy, str2bool, to_label_array
 
 
 def test_to_label_array_returns_integer_array():
@@ -29,3 +32,25 @@ def test_compute_accuracy_zero_samples_does_not_raise():
     # the batch size, every counter stays at 0 and the accuracy computation
     # must not raise ZeroDivisionError.
     assert compute_accuracy(tp=0, tn_1=0, tn_2=0) == 0.0
+
+
+@pytest.mark.parametrize("value", ["false", "False", "0", "no", "n", "f"])
+def test_str2bool_falsey_strings(value):
+    # Regression for issue #35: argparse `type=bool` makes `--cuda False`
+    # evaluate to True because bool("False") is truthy.
+    assert str2bool(value) is False
+
+
+@pytest.mark.parametrize("value", ["true", "True", "1", "yes", "y", "t"])
+def test_str2bool_truthy_strings(value):
+    assert str2bool(value) is True
+
+
+def test_str2bool_passes_through_bool():
+    assert str2bool(True) is True
+    assert str2bool(False) is False
+
+
+def test_str2bool_rejects_garbage():
+    with pytest.raises(argparse.ArgumentTypeError):
+        str2bool("maybe")

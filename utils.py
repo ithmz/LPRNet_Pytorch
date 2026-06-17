@@ -1,6 +1,24 @@
 """Shared helpers for LPRNet training and evaluation."""
 
+import argparse
+
 import numpy as np
+
+
+def str2bool(value):
+    """Parse a boolean argparse flag.
+
+    ``type=bool`` is unusable with argparse because ``bool("False")`` is
+    ``True``, so ``--cuda False`` could never disable CUDA (issue #35).
+    """
+    if isinstance(value, bool):
+        return value
+    normalized = value.strip().lower()
+    if normalized in ("true", "t", "yes", "y", "1"):
+        return True
+    if normalized in ("false", "f", "no", "n", "0"):
+        return False
+    raise argparse.ArgumentTypeError("Boolean value expected, got {!r}".format(value))
 
 
 def to_label_array(labels):
